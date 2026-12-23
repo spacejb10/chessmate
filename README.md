@@ -23,13 +23,13 @@ The screenshots use made-up games.
 
 You need Windows and [Python 3.12 or newer](https://www.python.org/downloads/). There are no Python packages to install.
 
-**Easiest:** download the ChessMate zip from this repository's Releases page. It includes Stockfish. Unzip the whole folder and double-click `chess_notation_app.pyw`.
+**Easiest:** download the ChessMate zip from this repository's Releases page. It includes Stockfish. Unzip the whole folder and double-click `chessmate.pyw`.
 
 **From the source code:**
 
 1. Choose **Code**, then **Download ZIP**, and unzip it. You can also clone the repository.
 2. Download [Stockfish for Windows](https://stockfishchess.org/download/) and unzip it into the ChessMate folder. Only Analysis needs it, and it is too large to keep in this repository.
-3. Double-click `chess_notation_app.pyw`.
+3. Double-click `chessmate.pyw`.
 
 Then type a Chess.com username and press **Find games**. Keep the `assets` folder next to the app.
 

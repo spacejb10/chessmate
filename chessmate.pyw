@@ -2275,7 +2275,7 @@ progress=themed(tk.Canvas(analysis_controls,height=4,width=100,highlightthicknes
 REDRAW.append(lambda: draw_progress(analysis.get("share",0)))
 
 for cat in ANALYSIS_CATEGORIES:
-    try: analysis["icons"][cat]=tk.PhotoImage(file=os.path.join(ASSETS,"icons",("blunder" if cat=="Miss" else cat.lower())+".png"))
+    try: analysis["icons"][cat]=tk.PhotoImage(file=os.path.join(ASSETS,"icons",cat.lower()+".png"))
     except tk.TclError: pass
 for key in ("wK","wQ","wR","wB","wN","wP","bK","bQ","bR","bB","bN","bP"):
     try: analysis["pieces"][key]=tk.PhotoImage(file=os.path.join(os.path.dirname(os.path.abspath(__file__)),"pieces",key.lower()+".png"))
