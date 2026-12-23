@@ -1,7 +1,8 @@
-import json, os, re, glob, threading, queue, datetime, urllib.request, urllib.error, urllib.parse, subprocess, math, time, sys, logging, zlib, struct, ctypes
+import json, os, re, glob, tempfile, threading, queue, datetime, urllib.request, urllib.error, urllib.parse, subprocess, math, time, sys, logging, zlib, struct, ctypes
 import tkinter as tk
 from tkinter import ttk, filedialog
 
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 root = tk.Tk()
 root.title("ChessMate")
 root.geometry("1180x820")
@@ -1524,7 +1525,7 @@ def find_engine():
     return next((path for place in (("stockfish*.exe",), ("stockfish*", "**", "stockfish*.exe"))
                  for path in sorted(glob.glob(os.path.join(here, *place), recursive=True)) if os.path.isfile(path)), "")
 ANALYSIS_ENGINE = find_engine()
-ANALYSIS_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stockfish_analysis.log")
+ANALYSIS_LOG = os.path.join(tempfile.gettempdir(), "chessmate_analysis.log")
 analysis_logger = logging.getLogger("chess.analysis")
 analysis_logger.setLevel(logging.INFO)
 if not analysis_logger.handlers:
@@ -2274,7 +2275,7 @@ progress=themed(tk.Canvas(analysis_controls,height=4,width=100,highlightthicknes
 REDRAW.append(lambda: draw_progress(analysis.get("share",0)))
 
 for cat in ANALYSIS_CATEGORIES:
-    try: analysis["icons"][cat]=tk.PhotoImage(file=os.path.join(os.path.dirname(os.path.abspath(__file__)),"icons","analysis24",("blunder" if cat=="Miss" else cat.lower())+".png"))
+    try: analysis["icons"][cat]=tk.PhotoImage(file=os.path.join(ASSETS,"icons",("blunder" if cat=="Miss" else cat.lower())+".png"))
     except tk.TclError: pass
 for key in ("wK","wQ","wR","wB","wN","wP","bK","bQ","bR","bB","bN","bP"):
     try: analysis["pieces"][key]=tk.PhotoImage(file=os.path.join(os.path.dirname(os.path.abspath(__file__)),"pieces",key.lower()+".png"))
@@ -2330,7 +2331,7 @@ root.after(100,poll_analysis)
 
 # ---------- openings practice ----------
 import random, unicodedata
-OPENINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "openings.json")
+OPENINGS_FILE = os.path.join(ASSETS, "openings.json")
 saved.setdefault("opening_progress", {}); saved.setdefault("opening_favourites", [])
 TOP_LEVEL, REST_DAYS = 5, (0, 1, 3, 7, 14, 30)  # days before an opening is due again, by level
 KINDS = (("Gambits", "gambit"), ("Attacks", "attack"), ("Systems", "system"), ("Defenses", "defense"))
@@ -2353,7 +2354,7 @@ def load_openings():
                           "kinds": [k for k, word in KINDS if word in o["name"].lower()] or ["Other"], "find": plain(f"{o['name']} {o['eco']}"), "mine": {}})
         return found, ""
     except FileNotFoundError:
-        return [], "openings.json is missing. Put it in the same folder as the app."
+        return [], "openings.json is missing. It belongs in the assets folder next to the app."
     except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
         return [], f"openings.json could not be read: {e}"
 

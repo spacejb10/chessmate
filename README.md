@@ -31,13 +31,13 @@ You need Windows and [Python 3.12 or newer](https://www.python.org/downloads/). 
 2. Download [Stockfish for Windows](https://stockfishchess.org/download/) and unzip it into the ChessMate folder. Only Analysis needs it, and it is too large to keep in this repository.
 3. Double-click `chess_notation_app.pyw`.
 
-Then type a Chess.com username and press **Find games**. Keep `openings.json` and the `icons` folder next to the app.
+Then type a Chess.com username and press **Find games**. Keep the `assets` folder next to the app.
 
 ## Your data
 
 - Notes, favourites, saved positions, openings progress and your theme are saved in your user folder, in `chess_notation_data.json`.
 - **Load full history** keeps a copy of the games there too, in a file starting with `chess_history_`.
-- Analysis writes `stockfish_analysis.log` next to the app. It is safe to delete, but it contains folder paths from your computer, so check it before sharing it.
+- Analysis writes `chessmate_analysis.log` in your Windows temporary folder. It is safe to delete, but it contains folder paths from your computer, so check it before sharing it.
 - The app only contacts Chess.com, to fetch the games of the username you enter.
 
 ## Licence and credits
