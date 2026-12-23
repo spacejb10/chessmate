@@ -1,0 +1,602 @@
+[
+ {
+  "name": "Italian Game",
+  "eco": "C50",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4"
+ },
+ {
+  "name": "Italian Game: Giuoco Piano",
+  "eco": "C50",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5"
+ },
+ {
+  "name": "Italian Game: Giuoco Pianissimo",
+  "eco": "C50",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3"
+ },
+ {
+  "name": "Italian Game: Evans Gambit",
+  "eco": "C51",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4"
+ },
+ {
+  "name": "Italian Game: Two Knights Defense",
+  "eco": "C55",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6"
+ },
+ {
+  "name": "Italian Game: Two Knights Defense, Knight Attack",
+  "eco": "C57",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5"
+ },
+ {
+  "name": "Ruy Lopez",
+  "eco": "C60",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5"
+ },
+ {
+  "name": "Ruy Lopez: Berlin Defense",
+  "eco": "C65",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6"
+ },
+ {
+  "name": "Ruy Lopez: Morphy Defense",
+  "eco": "C70",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6"
+ },
+ {
+  "name": "Ruy Lopez: Exchange Variation",
+  "eco": "C68",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6"
+ },
+ {
+  "name": "Ruy Lopez: Closed",
+  "eco": "C84",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7"
+ },
+ {
+  "name": "Ruy Lopez: Marshall Attack",
+  "eco": "C89",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. c3 d5"
+ },
+ {
+  "name": "Ruy Lopez: Open",
+  "eco": "C80",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4"
+ },
+ {
+  "name": "Ruy Lopez: Schliemann Defense",
+  "eco": "C63",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 f5"
+ },
+ {
+  "name": "Scotch Game",
+  "eco": "C44",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. d4"
+ },
+ {
+  "name": "Scotch Game: Classical Variation",
+  "eco": "C45",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5"
+ },
+ {
+  "name": "Scotch Game: Scotch Gambit",
+  "eco": "C44",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4"
+ },
+ {
+  "name": "Four Knights Game",
+  "eco": "C47",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6"
+ },
+ {
+  "name": "Four Knights Game: Spanish Variation",
+  "eco": "C48",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5"
+ },
+ {
+  "name": "Ponziani Opening",
+  "eco": "C44",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nf3 Nc6 3. c3"
+ },
+ {
+  "name": "Vienna Game",
+  "eco": "C25",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nc3"
+ },
+ {
+  "name": "Vienna Game: Vienna Gambit",
+  "eco": "C29",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Nc3 Nf6 3. f4"
+ },
+ {
+  "name": "Bishop's Opening",
+  "eco": "C23",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. Bc4"
+ },
+ {
+  "name": "Center Game",
+  "eco": "C20",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. d4"
+ },
+ {
+  "name": "Danish Gambit",
+  "eco": "C21",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. d4 exd4 3. c3"
+ },
+ {
+  "name": "King's Gambit",
+  "eco": "C30",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. f4"
+ },
+ {
+  "name": "King's Gambit Accepted",
+  "eco": "C33",
+  "practise_as": "white",
+  "moves": "1. e4 e5 2. f4 exf4"
+ },
+ {
+  "name": "King's Gambit Declined: Classical Variation",
+  "eco": "C30",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. f4 Bc5"
+ },
+ {
+  "name": "Petrov's Defense",
+  "eco": "C42",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 Nf6"
+ },
+ {
+  "name": "Philidor Defense",
+  "eco": "C41",
+  "practise_as": "black",
+  "moves": "1. e4 e5 2. Nf3 d6"
+ },
+ {
+  "name": "Sicilian Defense",
+  "eco": "B20",
+  "practise_as": "black",
+  "moves": "1. e4 c5"
+ },
+ {
+  "name": "Sicilian Defense: Najdorf Variation",
+  "eco": "B90",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6"
+ },
+ {
+  "name": "Sicilian Defense: Dragon Variation",
+  "eco": "B70",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6"
+ },
+ {
+  "name": "Sicilian Defense: Accelerated Dragon",
+  "eco": "B32",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6"
+ },
+ {
+  "name": "Sicilian Defense: Classical Variation",
+  "eco": "B56",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6"
+ },
+ {
+  "name": "Sicilian Defense: Scheveningen Variation",
+  "eco": "B80",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 d6"
+ },
+ {
+  "name": "Sicilian Defense: Lasker-Pelikan Variation, Sveshnikov Variation",
+  "eco": "B33",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5"
+ },
+ {
+  "name": "Sicilian Defense: Taimanov Variation",
+  "eco": "B44",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6"
+ },
+ {
+  "name": "Sicilian Defense: Kan Variation",
+  "eco": "B41",
+  "practise_as": "black",
+  "moves": "1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 a6"
+ },
+ {
+  "name": "Sicilian Defense: Alapin Variation",
+  "eco": "B22",
+  "practise_as": "white",
+  "moves": "1. e4 c5 2. c3"
+ },
+ {
+  "name": "Sicilian Defense: Closed",
+  "eco": "B23",
+  "practise_as": "white",
+  "moves": "1. e4 c5 2. Nc3"
+ },
+ {
+  "name": "Sicilian Defense: Smith-Morra Gambit",
+  "eco": "B21",
+  "practise_as": "white",
+  "moves": "1. e4 c5 2. d4"
+ },
+ {
+  "name": "Sicilian Defense: Grand Prix Attack",
+  "eco": "B23",
+  "practise_as": "white",
+  "moves": "1. e4 c5 2. Nc3 Nc6 3. f4"
+ },
+ {
+  "name": "Sicilian Defense: Nyezhmetdinov-Rossolimo Attack",
+  "eco": "B30",
+  "practise_as": "white",
+  "moves": "1. e4 c5 2. Nf3 Nc6 3. Bb5"
+ },
+ {
+  "name": "Sicilian Defense: Moscow Variation",
+  "eco": "B51",
+  "practise_as": "white",
+  "moves": "1. e4 c5 2. Nf3 d6 3. Bb5+"
+ },
+ {
+  "name": "French Defense",
+  "eco": "C00",
+  "practise_as": "black",
+  "moves": "1. e4 e6"
+ },
+ {
+  "name": "French Defense: Advance Variation",
+  "eco": "C02",
+  "practise_as": "black",
+  "moves": "1. e4 e6 2. d4 d5 3. e5"
+ },
+ {
+  "name": "French Defense: Exchange Variation",
+  "eco": "C01",
+  "practise_as": "black",
+  "moves": "1. e4 e6 2. d4 d5 3. exd5"
+ },
+ {
+  "name": "French Defense: Tarrasch Variation",
+  "eco": "C03",
+  "practise_as": "black",
+  "moves": "1. e4 e6 2. d4 d5 3. Nd2"
+ },
+ {
+  "name": "French Defense: Winawer Variation",
+  "eco": "C15",
+  "practise_as": "black",
+  "moves": "1. e4 e6 2. d4 d5 3. Nc3 Bb4"
+ },
+ {
+  "name": "French Defense: Classical Variation",
+  "eco": "C11",
+  "practise_as": "black",
+  "moves": "1. e4 e6 2. d4 d5 3. Nc3 Nf6"
+ },
+ {
+  "name": "Caro-Kann Defense",
+  "eco": "B10",
+  "practise_as": "black",
+  "moves": "1. e4 c6"
+ },
+ {
+  "name": "Caro-Kann Defense: Advance Variation",
+  "eco": "B12",
+  "practise_as": "black",
+  "moves": "1. e4 c6 2. d4 d5 3. e5"
+ },
+ {
+  "name": "Caro-Kann Defense: Exchange Variation",
+  "eco": "B13",
+  "practise_as": "black",
+  "moves": "1. e4 c6 2. d4 d5 3. exd5"
+ },
+ {
+  "name": "Caro-Kann Defense: Panov Attack",
+  "eco": "B13",
+  "practise_as": "black",
+  "moves": "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4"
+ },
+ {
+  "name": "Caro-Kann Defense: Classical Variation",
+  "eco": "B18",
+  "practise_as": "black",
+  "moves": "1. e4 c6 2. d4 d5 3. Nd2 dxe4 4. Nxe4 Bf5"
+ },
+ {
+  "name": "Scandinavian Defense",
+  "eco": "B01",
+  "practise_as": "black",
+  "moves": "1. e4 d5"
+ },
+ {
+  "name": "Scandinavian Defense: Modern Variation",
+  "eco": "B01",
+  "practise_as": "black",
+  "moves": "1. e4 d5 2. exd5 Nf6"
+ },
+ {
+  "name": "Pirc Defense",
+  "eco": "B00",
+  "practise_as": "black",
+  "moves": "1. e4 d6"
+ },
+ {
+  "name": "Modern Defense",
+  "eco": "B06",
+  "practise_as": "black",
+  "moves": "1. e4 g6"
+ },
+ {
+  "name": "Alekhine Defense",
+  "eco": "B02",
+  "practise_as": "black",
+  "moves": "1. e4 Nf6"
+ },
+ {
+  "name": "Nimzowitsch Defense",
+  "eco": "B00",
+  "practise_as": "black",
+  "moves": "1. e4 Nc6"
+ },
+ {
+  "name": "Queen's Gambit",
+  "eco": "D06",
+  "practise_as": "white",
+  "moves": "1. d4 d5 2. c4"
+ },
+ {
+  "name": "Queen's Gambit Declined",
+  "eco": "D30",
+  "practise_as": "black",
+  "moves": "1. d4 d5 2. c4 e6"
+ },
+ {
+  "name": "Queen's Gambit Accepted",
+  "eco": "D20",
+  "practise_as": "black",
+  "moves": "1. d4 d5 2. c4 dxc4"
+ },
+ {
+  "name": "Slav Defense",
+  "eco": "D10",
+  "practise_as": "black",
+  "moves": "1. d4 d5 2. c4 c6"
+ },
+ {
+  "name": "Semi-Slav Defense",
+  "eco": "D43",
+  "practise_as": "black",
+  "moves": "1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6"
+ },
+ {
+  "name": "Tarrasch Defense",
+  "eco": "D32",
+  "practise_as": "black",
+  "moves": "1. d4 d5 2. c4 e6 3. Nc3 c5"
+ },
+ {
+  "name": "Queen's Gambit Declined: Albin Countergambit",
+  "eco": "D08",
+  "practise_as": "black",
+  "moves": "1. d4 d5 2. c4 e5"
+ },
+ {
+  "name": "Queen's Gambit Declined: Chigorin Defense",
+  "eco": "D07",
+  "practise_as": "black",
+  "moves": "1. d4 d5 2. c4 Nc6"
+ },
+ {
+  "name": "King's Indian Defense",
+  "eco": "E61",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 g6 3. Nc3"
+ },
+ {
+  "name": "Nimzo-Indian Defense",
+  "eco": "E20",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 e6 3. Nc3 Bb4"
+ },
+ {
+  "name": "Queen's Indian Defense",
+  "eco": "E12",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 e6 3. Nf3 b6"
+ },
+ {
+  "name": "Bogo-Indian Defense",
+  "eco": "E11",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+"
+ },
+ {
+  "name": "Grünfeld Defense",
+  "eco": "D80",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 d5"
+ },
+ {
+  "name": "Benoni Defense: Modern Variation",
+  "eco": "A60",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 c5 3. d5 e6"
+ },
+ {
+  "name": "Benko Gambit",
+  "eco": "A57",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 c5 3. d5 b5"
+ },
+ {
+  "name": "Dutch Defense",
+  "eco": "A80",
+  "practise_as": "black",
+  "moves": "1. d4 f5"
+ },
+ {
+  "name": "Dutch Defense: Stonewall Variation",
+  "eco": "A92",
+  "practise_as": "black",
+  "moves": "1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 Be7 5. Nf3 O-O 6. O-O d5"
+ },
+ {
+  "name": "Dutch Defense: Leningrad Variation",
+  "eco": "A86",
+  "practise_as": "black",
+  "moves": "1. d4 f5 2. c4 Nf6 3. g3 g6"
+ },
+ {
+  "name": "Old Indian Defense",
+  "eco": "A41",
+  "practise_as": "black",
+  "moves": "1. d4 d6 2. c4"
+ },
+ {
+  "name": "Englund Gambit",
+  "eco": "A40",
+  "practise_as": "black",
+  "moves": "1. d4 e5"
+ },
+ {
+  "name": "Indian Defense: Budapest Gambit",
+  "eco": "A51",
+  "practise_as": "black",
+  "moves": "1. d4 Nf6 2. c4 e5"
+ },
+ {
+  "name": "London System",
+  "eco": "A48",
+  "practise_as": "white",
+  "moves": "1. d4 Nf6 2. Nf3 g6 3. Bf4"
+ },
+ {
+  "name": "Queen's Pawn Game: London System",
+  "eco": "D02",
+  "practise_as": "white",
+  "moves": "1. d4 d5 2. Nf3 Nf6 3. Bf4"
+ },
+ {
+  "name": "Catalan Opening",
+  "eco": "E00",
+  "practise_as": "white",
+  "moves": "1. d4 Nf6 2. c4 e6 3. g3"
+ },
+ {
+  "name": "Trompowsky Attack",
+  "eco": "A45",
+  "practise_as": "white",
+  "moves": "1. d4 Nf6 2. Bg5"
+ },
+ {
+  "name": "Richter-Veresov Attack",
+  "eco": "D01",
+  "practise_as": "white",
+  "moves": "1. d4 Nf6 2. Nc3 d5 3. Bg5"
+ },
+ {
+  "name": "Queen's Pawn Game: Colle System",
+  "eco": "D04",
+  "practise_as": "white",
+  "moves": "1. d4 d5 2. Nf3 Nf6 3. e3"
+ },
+ {
+  "name": "Queen's Pawn Game: Torre Attack",
+  "eco": "D03",
+  "practise_as": "white",
+  "moves": "1. d4 d5 2. Nf3 Nf6 3. Bg5"
+ },
+ {
+  "name": "Blackmar-Diemer Gambit",
+  "eco": "D00",
+  "practise_as": "white",
+  "moves": "1. d4 d5 2. e4"
+ },
+ {
+  "name": "English Opening",
+  "eco": "A10",
+  "practise_as": "white",
+  "moves": "1. c4"
+ },
+ {
+  "name": "English Opening: King's English Variation",
+  "eco": "A20",
+  "practise_as": "white",
+  "moves": "1. c4 e5"
+ },
+ {
+  "name": "English Opening: Symmetrical Variation",
+  "eco": "A30",
+  "practise_as": "white",
+  "moves": "1. c4 c5"
+ },
+ {
+  "name": "Réti Opening",
+  "eco": "A09",
+  "practise_as": "white",
+  "moves": "1. Nf3 d5 2. c4"
+ },
+ {
+  "name": "King's Indian Attack",
+  "eco": "A07",
+  "practise_as": "white",
+  "moves": "1. Nf3 d5 2. g3"
+ },
+ {
+  "name": "Bird Opening",
+  "eco": "A02",
+  "practise_as": "white",
+  "moves": "1. f4"
+ },
+ {
+  "name": "Nimzo-Larsen Attack",
+  "eco": "A01",
+  "practise_as": "white",
+  "moves": "1. b3"
+ },
+ {
+  "name": "Polish Opening",
+  "eco": "A00",
+  "practise_as": "white",
+  "moves": "1. b4"
+ },
+ {
+  "name": "Hungarian Opening",
+  "eco": "A00",
+  "practise_as": "white",
+  "moves": "1. g3"
+ }
+]

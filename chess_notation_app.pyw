@@ -820,7 +820,7 @@ def show_page(page):
         entry.configure(style="navon.TButton" if label == page else "nav.TButton")
 def register_page(label, page):
     page_names[label] = page
-for _group in (("Games", "Analysis", "Notes"), ("Rating graph", "Statistics", "Openings", "Opponents", "Profile"), ("Focus areas", "Training", "Game of month"), ("Settings",)):
+for _group in (("Games", "Analysis", "Notes"), ("Rating graph", "Statistics", "Openings", "Opponents", "Profile"), ("Openings practice", "Focus areas", "Training", "Game of month"), ("Settings",)):
     for _label in _group:
         nav_buttons[_label] = ttk.Button(sidebar, text=_label, style="nav.TButton", cursor="hand2", command=lambda page=_label: show_page(page))
         nav_buttons[_label].pack(fill="x", pady=(0, 2))
@@ -1021,19 +1021,100 @@ def replay(moves, fen=""):
     except (ValueError, KeyError, IndexError):
         return None, None
 
-def draw_board(cv, board, ox, oy, cell, last=None, coordinates=True):
+# ---------- legal moves ----------
+def new_position():
+    return {"board": replay([])[0], "white": True, "ep": None, "castle": "KQkq"}
+
+def square_name(square):
+    return f"{chr(97 + square[0])}{square[1] + 1}"
+
+def attacked(board, square, by_white):
+    """Can that side capture on this square?"""
+    for (x, y), p in board.items():
+        if p.isupper() != by_white:
+            continue
+        dx, dy, kind = square[0] - x, square[1] - y, p.upper()
+        far = max(abs(dx), abs(dy))
+        if kind == "N":
+            if {abs(dx), abs(dy)} == {1, 2}: return True
+        elif kind == "P":
+            if abs(dx) == 1 and dy == (1 if by_white else -1): return True
+        elif kind == "K":
+            if far == 1: return True
+        elif far and ((kind in "RQ" and 0 in (dx, dy)) or (kind in "BQ" and abs(dx) == abs(dy))):
+            sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+            if all((x + sx * n, y + sy * n) not in board for n in range(1, far)): return True
+    return False
+
+def make_move(pos, uci):
+    """The position after a move such as e2e4."""
+    board, white = dict(pos["board"]), pos["white"]
+    x, y, tx, ty = ord(uci[0]) - 97, int(uci[1]) - 1, ord(uci[2]) - 97, int(uci[3]) - 1
+    piece = board.pop((x, y)); kind = piece.upper()
+    if kind == "P" and (tx, ty) == pos["ep"]:
+        board.pop((tx, y), None)
+    if kind == "K" and abs(tx - x) == 2:
+        board[(5 if tx > x else 3, y)] = board.pop((7 if tx > x else 0, y))
+    board[(tx, ty)] = (uci[4].upper() if white else uci[4]) if len(uci) > 4 else piece
+    gone = {(4, 0): "KQ", (4, 7): "kq", (7, 0): "K", (0, 0): "Q", (7, 7): "k", (0, 7): "q"}
+    lost = gone.get((x, y), "") + gone.get((tx, ty), "")
+    return {"board": board, "white": not white, "castle": "".join(c for c in pos["castle"] if c not in lost),
+            "ep": (x, (y + ty) // 2) if kind == "P" and abs(ty - y) == 2 else None}
+
+def legal_moves(pos):
+    """Every legal move, written like e2e4 (or e7e8q)."""
+    board, white, found = pos["board"], pos["white"], []
+    ahead, home = (1, 1) if white else (-1, 6)
+    for (x, y), p in board.items():
+        if p.isupper() != white:
+            continue
+        kind, ends = p.upper(), []
+        if kind == "P":
+            if (x, y + ahead) not in board:
+                ends.append((x, y + ahead))
+                if y == home and (x, y + 2 * ahead) not in board: ends.append((x, y + 2 * ahead))
+            ends += [(x + side, y + ahead) for side in (-1, 1) if (x + side, y + ahead) in board or (x + side, y + ahead) == pos["ep"]]
+        elif kind in "NK":
+            jumps = [(a, b) for a in range(-2, 3) for b in range(-2, 3) if (a * a + b * b == 5 if kind == "N" else 0 < a * a + b * b < 3)]
+            ends = [(x + a, y + b) for a, b in jumps]
+            rank = 0 if white else 7
+            if kind == "K" and (x, y) == (4, rank) and not attacked(board, (4, rank), not white):
+                for right, empty, passed, rook, to in (("K", (5, 6), 5, 7, 6), ("Q", (1, 2, 3), 3, 0, 2)):
+                    if ((right if white else right.lower()) in pos["castle"] and board.get((rook, rank)) == ("R" if white else "r")
+                            and not any((f, rank) in board for f in empty) and not attacked(board, (passed, rank), not white)):
+                        ends.append((to, rank))
+        else:
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                if (kind == "R" and a and b) or (kind == "B" and not (a and b)):
+                    continue
+                tx, ty = x + a, y + b
+                while 0 <= tx < 8 and 0 <= ty < 8:
+                    ends.append((tx, ty))
+                    if (tx, ty) in board: break
+                    tx, ty = tx + a, ty + b
+        for end in ends:
+            if not (0 <= end[0] < 8 and 0 <= end[1] < 8) or (end in board and board[end].isupper() == white):
+                continue
+            uci = square_name((x, y)) + square_name(end)
+            after = make_move(pos, uci)["board"]
+            king = next((q for q, piece in after.items() if piece == ("K" if white else "k")), None)
+            if king and not attacked(after, king, not white):
+                found += [uci + new for new in "qrbn"] if kind == "P" and end[1] in (0, 7) else [uci]
+    return found
+
+def draw_board(cv, board, ox, oy, cell, last=None, coordinates=True, flip=False):
     """Draw a position. The last move's two squares are highlighted."""
     lit = {(ord(last[i]) - 97, int(last[i + 1]) - 1) for i in (0, 2)} if last else set()
     for row in range(8):
         for col in range(8):
-            x, y, sq = ox + col * cell, oy + row * cell, (col, 7 - row)
+            x, y, sq = ox + col * cell, oy + row * cell, (7 - col, row) if flip else (col, 7 - row)
             light = (row + col) % 2 == 0  # h1 and a8 are light squares
             colour, other = (BOARD_LIGHT, BOARD_DARK) if light else (BOARD_DARK, BOARD_LIGHT)
             cv.create_rectangle(x, y, x + cell, y + cell, fill=mix(colour, BOARD_MARK, .55) if sq in lit else colour, outline="")
             if coordinates and col == 0:
-                cv.create_text(x + 3, y + 2, text=str(8 - row), anchor="nw", font=("Segoe UI Semibold", -max(9, cell // 6)), fill=other)
+                cv.create_text(x + 3, y + 2, text=str(sq[1] + 1), anchor="nw", font=("Segoe UI Semibold", -max(9, cell // 6)), fill=other)
             if coordinates and row == 7:
-                cv.create_text(x + cell - 3, y + cell - 1, text="abcdefgh"[col], anchor="se", font=("Segoe UI Semibold", -max(9, cell // 6)), fill=other)
+                cv.create_text(x + cell - 3, y + cell - 1, text="abcdefgh"[sq[0]], anchor="se", font=("Segoe UI Semibold", -max(9, cell // 6)), fill=other)
             p = board.get(sq)
             if p:
                 key=("b" if p.islower() else "w")+p.upper()
@@ -1434,7 +1515,7 @@ def update_dashboard():
     dash_month["values"] = months
     if dash_month.get() not in months:
         dash_month.set(months[0] if months else "")
-    show_month(); show_positions()
+    show_month(); show_positions(); count_my_openings()
 
 # ---------- Stockfish analysis ----------
 ANALYSIS_ENGINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stockfish-windows-x86-64-universal-1", "stockfish", "stockfish-windows-x86-64-universal.exe")
@@ -2241,6 +2322,425 @@ board_view.bind("<Configure>",draw_position)
 for key in ("Left","Right","Home","End"): root.bind(f"<{key}>",arrow_key)
 show_view(analysis_hint)
 root.after(100,poll_analysis)
+
+# ---------- openings practice ----------
+import random, unicodedata
+OPENINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "openings.json")
+saved.setdefault("opening_progress", {}); saved.setdefault("opening_favourites", [])
+TOP_LEVEL, REST_DAYS = 5, (0, 1, 3, 7, 14, 30)  # days before an opening is due again, by level
+KINDS = (("Gambits", "gambit"), ("Attacks", "attack"), ("Systems", "system"), ("Defenses", "defense"))
+PIECE_NAMES = {"K": "king", "Q": "queen", "R": "rook", "B": "bishop", "N": "knight", "P": "pawn"}
+
+def plain(words):
+    """Lower case without accents, so "reti" finds Réti and "defence" finds Defense."""
+    letters = unicodedata.normalize("NFKD", words.lower().replace("\u2019", "'"))
+    return "".join(c for c in letters if not unicodedata.combining(c)).replace("defence", "defense")
+
+def load_openings():
+    """The openings from openings.json, and a message if something is wrong with it."""
+    try:
+        with open(OPENINGS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        found = []
+        for o in data:
+            sans = [m for m in o["moves"].split() if not re.fullmatch(r"\d+\.+", m)]
+            found.append({"name": o["name"], "eco": o["eco"], "white": o["practise_as"] == "white", "sans": sans, "first": "1. " + sans[0],
+                          "kinds": [k for k, word in KINDS if word in o["name"].lower()] or ["Other"], "find": plain(f"{o['name']} {o['eco']}"), "mine": {}})
+        return found, ""
+    except FileNotFoundError:
+        return [], "openings.json is missing. Put it in the same folder as the app."
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
+        return [], f"openings.json could not be read: {e}"
+
+OPENINGS, openings_problem = load_openings()
+practice = {"o": None, "mode": "learn", "line": [], "at": 0, "picked": None, "mark": None, "missed": False, "helped": False, "wrong": 0, "done": False, "flip": False, "job": None, "square": None}
+
+# progress
+def progress_of(o):
+    return saved["opening_progress"].get(o["name"], {"level": 0, "due": "", "runs": 0, "bad": 0})
+
+def is_due(o):
+    kept = progress_of(o)
+    return bool(kept["due"]) and kept["due"] <= datetime.date.today().isoformat()
+
+def keep_progress(o, days, **changes):
+    due = datetime.date.today() + datetime.timedelta(days=days)
+    saved["opening_progress"][o["name"]] = {**progress_of(o), **changes, "due": due.isoformat()}
+    write_saved(); update_opening_row(o)
+
+def note_miss():
+    """Counts once per run, straight away, so stopping halfway doesn't hide it."""
+    if practice["missed"]:
+        return
+    practice["missed"] = True
+    kept = progress_of(practice["o"])
+    keep_progress(practice["o"], 0, level=max(0, kept["level"] - 1), bad=min(5, kept["bad"] + 1))
+
+def finish_run():
+    o = practice["o"]; kept, name = progress_of(o), o["name"]
+    practice["done"] = True
+    if practice["missed"]:
+        keep_progress(o, 0, runs=kept["runs"] + 1)
+        say(f"That's the whole line. {name} will come back soon so you can try it again.")
+    elif practice["helped"]:
+        keep_progress(o, 1, runs=kept["runs"] + 1)
+        say("That's the whole line, with a hint. Try it from memory tomorrow.")
+    elif kept["due"] and not is_due(o):  # already learnt for now, so an extra run doesn't raise the level
+        saved["opening_progress"][name] = {**kept, "runs": kept["runs"] + 1}; write_saved(); update_opening_row(o)
+        say("No mistakes again. This one isn't due yet, so its level stays the same.")
+    else:
+        level = min(TOP_LEVEL, kept["level"] + 1)
+        keep_progress(o, REST_DAYS[level], runs=kept["runs"] + 1, level=level, bad=max(0, kept["bad"] - 1))
+        say(f"No mistakes! Level {level} of {TOP_LEVEL}. Due again in {REST_DAYS[level]} day{'' if REST_DAYS[level] == 1 else 's'}.")
+
+def practice_weight(o):
+    """How likely an opening is to come up next: missed ones most, ones not due yet least."""
+    kept = progress_of(o)
+    return 2 if not kept["due"] else 3 + 3 * kept["bad"] if is_due(o) else .3
+
+# choosing an opening
+def listed_openings():
+    words = plain(find_opening.get()).split()
+    side, kind, first, only, order_ = (box.get() for box in (side_filter, kind_filter, first_filter, only_filter, opening_order))
+    shown = [o for o in OPENINGS if all(w in o["find"] for w in words)
+             and (side == "Both sides" or o["white"] == (side == "Play as White")) and (kind == "All types" or kind in o["kinds"])
+             and (first == "Any first move" or o["first"] == first)
+             and (only != "Favourites" or o["name"] in saved["opening_favourites"]) and (only != "Due now" or is_due(o))
+             and (only != "Not started" or not progress_of(o)["due"]) and (only != "In my games" or o["mine"])]
+    firsts, kinds = first_filter["values"], [k for k, _ in KINDS] + ["Other"]
+    keys = {"Name": lambda o: o["find"], "White first": lambda o: not o["white"], "Black first": lambda o: o["white"], "Type": lambda o: kinds.index(o["kinds"][0]),
+            "First move": lambda o: firsts.index(o["first"]), "Needs practice": lambda o: -practice_weight(o), "My games": lambda o: -sum(sum(c.values()) for c in o["mine"].values())}
+    return sorted(shown, key=keys[order_]) if order_ in keys else shown
+
+def opening_values(o):
+    kept, played = progress_of(o), sum(o["mine"].values(), collections.Counter())
+    games = sum(played.values())
+    return (("\u2605 " if o["name"] in saved["opening_favourites"] else "") + o["name"], "White" if o["white"] else "Black",
+            "\u25cf" * kept["level"] + "\u25cb" * (TOP_LEVEL - kept["level"]) if kept["due"] else "New", f"{games} ({played['Won'] / games:.0%})" if games else "")
+
+def update_opening_row(o):
+    row = str(OPENINGS.index(o))
+    if opening_table.exists(row):
+        opening_table.item(row, values=opening_values(o))
+    show_opening_facts()
+
+def fill_openings(event=None):
+    shown, top_row = listed_openings(), opening_table.yview()[0]
+    opening_table.delete(*opening_table.get_children())
+    for o in shown:
+        opening_table.insert("", "end", iid=str(OPENINGS.index(o)), values=opening_values(o))
+    here = str(OPENINGS.index(practice["o"])) if practice["o"] else ""
+    if opening_table.exists(here):
+        opening_table.selection_set(here); opening_table.focus(here)
+    opening_table.yview_moveto(top_row if event is None else 0)
+    opening_count.set(f"{len(shown)} opening{'' if len(shown) == 1 else 's'}")
+    if shown:
+        opening_empty.place_forget()
+    else:
+        opening_empty.configure(text=openings_problem or "No openings match these filters."); opening_empty.place(relx=.5, rely=.5, anchor="center")
+
+def sort_openings(*orders):
+    """Clicking a heading sorts by it; the Side heading swaps between White and Black first."""
+    now = opening_order.get()
+    opening_order.set(orders[(orders.index(now) + 1) % len(orders)] if now in orders else orders[0]); fill_openings("sort")
+
+def opening_clicked(event=None):
+    chosen = opening_table.selection()
+    if chosen and OPENINGS[int(chosen[0])] is not practice["o"]:
+        choose_opening(OPENINGS[int(chosen[0])])
+
+def choose_opening(o, mode=None):
+    practice["o"], practice["mode"] = o, mode or practice["mode"]
+    line, pos = [], new_position()
+    for san in o["sans"]:  # work the line out once: (position, move, san) for each step
+        try:
+            uci = san_to_uci(san, pos["board"], pos["white"], pos["ep"])
+        except ValueError:
+            uci = ""
+        if uci not in legal_moves(pos):
+            practice["o"] = None; say(f"{o['name']} has a move that isn't legal ({san}), so it can't be shown."); draw_practice()
+            return
+        line.append((pos, uci, san)); pos = make_move(pos, uci)
+    practice["line"], practice["end"], practice["flip"] = line, pos, not o["white"]
+    row = str(OPENINGS.index(o))
+    if opening_table.exists(row) and opening_table.selection() != (row,):
+        opening_table.selection_set(row)
+    if opening_table.exists(row):
+        opening_table.focus(row); opening_table.see(row)
+    show_opening_facts(); restart_line()
+
+def random_opening():
+    pool = [OPENINGS[int(i)] for i in opening_table.get_children()]
+    pool = [o for o in pool if o is not practice["o"]] or pool
+    if pool:
+        choose_opening(random.choice(pool))
+
+def practise_next():
+    pool = [OPENINGS[int(i)] for i in opening_table.get_children()]
+    pool = [o for o in pool if o is not practice["o"]] or pool
+    if pool:
+        choose_opening(random.choices(pool, [practice_weight(o) for o in pool])[0], "practise")
+
+def toggle_opening_favourite():
+    if practice["o"]:
+        names, name = saved["opening_favourites"], practice["o"]["name"]
+        names.remove(name) if name in names else names.append(name)
+        write_saved(); update_opening_row(practice["o"])
+
+# playing through a line
+def say(message):
+    practice_message.set(message)
+
+def set_mode(mode):
+    practice["mode"] = mode
+    if practice["o"]:
+        restart_line()
+    else:
+        show_practice_buttons(); say("Choose an opening from the list first.")
+
+def stop_reply():
+    if practice["job"]:
+        root.after_cancel(practice["job"]); practice["job"] = None
+
+def restart_line():
+    stop_reply()
+    practice.update(at=0, picked=None, mark=None, missed=False, helped=False, wrong=0, done=False)
+    show_practice_buttons()
+    if practice["mode"] == "learn":
+        say("Press Next to play through the moves.")
+    else:
+        say("Your move. Click a piece, then the square it goes to." if my_turn() else "White starts.")
+        wait_for_reply()
+    draw_practice()
+
+def my_turn():
+    return practice["at"] < len(practice["line"]) and practice["line"][practice["at"]][0]["white"] == practice["o"]["white"]
+
+def wait_for_reply():
+    if practice["at"] < len(practice["line"]) and not my_turn():
+        practice["job"] = root.after(550, app_reply)
+
+def app_reply():
+    practice["job"] = None
+    side, san = "White" if practice["line"][practice["at"]][0]["white"] else "Black", practice["line"][practice["at"]][2]
+    say(f"{side} played {san}. Your move.")
+    play_on()
+
+def play_on():
+    practice.update(at=practice["at"] + 1, picked=None, mark=None, wrong=0)
+    if practice["at"] == len(practice["line"]):
+        finish_run()
+    else:
+        wait_for_reply()
+    show_practice_buttons(); draw_practice()
+
+def learn_step(by):
+    if practice["o"] and practice["mode"] == "learn":
+        practice["at"] = at = max(0, min(len(practice["line"]), practice["at"] + by))
+        if at == len(practice["line"]):
+            say("That's the whole line. Press Practise to try it from memory.")
+        elif at:
+            side = "White" if practice["line"][at - 1][0]["white"] else "Black"
+            say(f"{side} plays {practice['line'][at - 1][2]}.")
+        else:
+            say("Press Next to play through the moves.")
+        show_practice_buttons(); draw_practice()
+
+def can_play():
+    return practice["o"] and practice["mode"] == "practise" and not practice["done"] and my_turn()
+
+def board_clicked(event):
+    if not practice["square"] or not practice["o"]:
+        return
+    if practice["mode"] == "learn":
+        say("Press Practise to play the moves yourself.")
+        return
+    if not can_play():
+        return
+    ox, oy, cell = practice["square"]
+    col, row = (event.x - ox) // cell, (event.y - oy) // cell
+    if not (0 <= col < 8 and 0 <= row < 8):
+        return
+    square = (7 - col, row) if practice["flip"] else (col, 7 - row)
+    pos, uci, _ = practice["line"][practice["at"]]
+    piece, picked = pos["board"].get(square), practice["picked"]
+    if piece and piece.isupper() == pos["white"]:
+        practice["picked"] = None if square == picked else square
+    elif picked:
+        move = square_name(picked) + square_name(square)
+        if not any(m.startswith(move) for m in legal_moves(pos)):
+            say("That piece can't go there. The dots show where it can move.")
+        elif uci.startswith(move):
+            say("That's it.")
+            play_on()
+            return
+        else:
+            practice["picked"] = None; practice["wrong"] += 1
+            note_miss()
+            say("Not quite, this opening plays something else here. Have another go." if practice["wrong"] == 1 else "Not that one either. Press Hint if you'd like some help.")
+    draw_practice()
+
+def give_hint():
+    if can_play():
+        pos, uci, _ = practice["line"][practice["at"]]
+        start = (ord(uci[0]) - 97, int(uci[1]) - 1)
+        practice.update(helped=True, mark=uci[:2], picked=None)
+        say(f"Look at your {PIECE_NAMES[pos['board'][start].upper()]} on {uci[:2]}."); draw_practice()
+
+def show_answer():
+    if can_play():
+        _, uci, san = practice["line"][practice["at"]]
+        practice.update(mark=uci[:4], picked=None); note_miss()
+        say(f"The move is {san}. Play it on the board to carry on."); draw_practice()
+
+def flip_board():
+    practice["flip"] = not practice["flip"]; draw_practice()
+
+def draw_practice(event=None):
+    cv = practice_view; cv.delete("all")
+    cell = max(20, min(cv.winfo_width() // 8, cv.winfo_height() // 8))
+    ox, oy = (cv.winfo_width() - cell * 8) // 2, (cv.winfo_height() - cell * 8) // 2
+    practice["square"] = (ox, oy, cell)
+    at, line = practice["at"], practice["line"] if practice["o"] else []
+    pos = new_position() if not line else line[at][0] if at < len(line) else practice["end"]
+    draw_board(cv, pos["board"], ox, oy, cell, line[at - 1][1] if line and at else None, flip=practice["flip"])
+    def corner(square):
+        return (ox + (7 - square[0] if practice["flip"] else square[0]) * cell, oy + (square[1] if practice["flip"] else 7 - square[1]) * cell)
+    def ring(square, colour):
+        x, y = corner(square); cv.create_rectangle(x + 2, y + 2, x + cell - 2, y + cell - 2, outline=colour, width=4, tags="mark")
+    if practice["picked"]:
+        ring(practice["picked"], "#2f6fb5")
+        for move in legal_moves(pos):
+            if move.startswith(square_name(practice["picked"])):
+                to = (ord(move[2]) - 97, int(move[3]) - 1); x, y = corner(to)
+                if to in pos["board"]:
+                    cv.create_oval(x + 4, y + 4, x + cell - 4, y + cell - 4, outline="#2f6fb5", width=3, tags="dot")
+                else:
+                    cv.create_oval(x + cell * .36, y + cell * .36, x + cell * .64, y + cell * .64, fill="#2f6fb5", outline="", tags="dot")
+    if practice["mark"]:
+        ends = [(ord(practice["mark"][i]) - 97, int(practice["mark"][i + 1]) - 1) for i in range(0, len(practice["mark"]), 2)]
+        for square in ends:
+            ring(square, "#d9731a")
+        if len(ends) == 2:
+            (x0, y0), (x1, y1) = corner(ends[0]), corner(ends[1]); half = cell / 2
+            cv.create_line(x0 + half, y0 + half, x1 + half, y1 + half, fill="#d9731a", width=max(4, cell // 9), arrow="last", arrowshape=(cell * .32, cell * .36, cell * .15), tags="mark")
+    show_line()
+
+def show_line():
+    """The moves: all of them in Learn, only those already played in Practise."""
+    box, at, line = opening_moves, practice["at"], practice["line"] if practice["o"] else []
+    box.configure(state="normal"); box.delete("1.0", "end")
+    for i, (_, _, san) in enumerate(line if practice["mode"] == "learn" else line[:at]):
+        box.insert("end", f"{i // 2 + 1}. " if i % 2 == 0 else "", "ahead"); box.insert("end", san, "now" if i == at - 1 else "" if i < at else "ahead"); box.insert("end", " ")
+    box.tag_configure("now", background=PALETTE["selected"]); box.tag_configure("ahead", foreground=PALETTE["muted"])
+    box.configure(state="disabled")
+
+def show_opening_facts():
+    o = practice["o"]
+    if not o:
+        return
+    kept = progress_of(o)
+    opening_title.set(o["name"])
+    when = "" if not kept["due"] else "due now" if is_due(o) else f"due {datetime.date.fromisoformat(kept['due']):%d/%m/%Y}"
+    opening_facts.set(f"{o['eco']}, play as {'White' if o['white'] else 'Black'}. " + (f"Level {kept['level']} of {TOP_LEVEL}, {when}." if when else "Not started yet."))
+    def tell(side):
+        c = o["mine"][side]
+        return f"{sum(c.values())} as {side.title()} ({c['Won']} won, {c['Draw']} drawn, {c['Lost']} lost)"
+    opening_mine.set("In your games: " + ", ".join(tell(s) for s in ("white", "black") if s in o["mine"]) if o["mine"] else
+                     "Not in your loaded games." if state["games"] or hist["games"] else "Find your games to see your results with this opening.")
+    opening_star.set("\u2605" if o["name"] in saved["opening_favourites"] else "\u2606")
+
+def show_practice_buttons():
+    learning = practice["mode"] == "learn"
+    learn_button.configure(style=f"panel.{'accent' if learning else 'quiet'}.TButton"); practise_button.configure(style=f"panel.{'quiet' if learning else 'accent'}.TButton")
+    for b in (back_button, next_button, hint_button, answer_button, again_button, more_button):
+        b.pack_forget()
+    for b in (back_button, next_button) if learning else (again_button, more_button) if practice["done"] else (hint_button, answer_button, again_button):
+        b.pack(side="left", padx=(0, 8))
+    at, end = practice["at"], len(practice["line"]) if practice["o"] else 0
+    back_button.state(["!disabled" if at else "disabled"]); next_button.state(["!disabled" if at < end else "disabled"])
+
+def practice_key(event):
+    if practice_view.winfo_ismapped() and event.widget.winfo_class() not in ("TEntry", "TCombobox", "TSpinbox") and event.widget.winfo_toplevel() is root:
+        learn_step(1 if event.keysym == "Right" else -1)
+
+def count_my_openings():
+    """Which openings your games began with. A game counts for every opening whose moves it follows."""
+    clean = lambda moves: tuple(m.rstrip("+#") for m in moves)
+    lines = {clean(o["sans"]): o for o in OPENINGS}
+    lengths = sorted({len(k) for k in lines})
+    for o in OPENINGS:
+        o["mine"] = {}
+    for r in records():
+        if r["g"].get("rules", "chess") != "chess" or start_fen(r["g"].get("pgn")):
+            continue
+        moves = clean(r["moves"][:lengths[-1]]) if lengths else ()
+        for n in lengths:
+            o = lines.get(moves[:n]) if n <= len(moves) else None
+            if o:
+                o["mine"].setdefault(r["side"], collections.Counter())[r["result"]] += 1
+    fill_openings(); show_opening_facts()
+
+practice_tab = make_tab("Openings practice")
+practice_tab.columnconfigure(0, weight=10, uniform="half"); practice_tab.columnconfigure(1, weight=11, uniform="half"); practice_tab.rowconfigure(0, weight=1)
+choose_card = ttk.Frame(practice_tab, style="Card.TFrame", padding=14); choose_card.grid(row=0, column=0, sticky="nsew", padx=(0, 12), pady=(0, 8))
+search_row = ttk.Frame(choose_card, style="Panel.TFrame"); search_row.pack(fill="x", pady=(0, 8))
+ttk.Label(search_row, text="Search", style="PanelMuted.TLabel").pack(side="left", padx=(4, 8))
+find_opening = tk.StringVar(); opening_search = ttk.Entry(search_row, textvariable=find_opening, font=FONT, width=10); opening_search.pack(side="left", fill="x", expand=True)
+find_opening.trace_add("write", lambda *_: fill_openings("search"))
+filters = ttk.Frame(choose_card, style="Panel.TFrame"); filters.pack(fill="x", pady=(0, 6))
+def filter_box(values, row, column):
+    box = ttk.Combobox(filters, state="readonly", width=8, values=values); box.current(0)
+    box.grid(row=row, column=column, sticky="ew", padx=(0 if column == 0 else 8, 0), pady=(0, 8)); box.bind("<<ComboboxSelected>>", fill_openings)
+    return box
+filters.columnconfigure((0, 1), weight=1, uniform="filter")
+side_filter = filter_box(["Both sides", "Play as White", "Play as Black"], 0, 0)
+kind_filter = filter_box(["All types", "Defenses", "Gambits", "Attacks", "Systems", "Other"], 0, 1)
+first_filter = filter_box(["Any first move"] + [m for m, _ in collections.Counter(o["first"] for o in OPENINGS).most_common()], 1, 0)
+only_filter = filter_box(["All openings", "Favourites", "Due now", "Not started", "In my games"], 1, 1)
+opening_count = tk.StringVar()
+count_row = ttk.Frame(filters, style="Panel.TFrame"); count_row.grid(row=2, column=0, sticky="ew", padx=(4, 0), pady=(0, 8))
+ttk.Label(count_row, textvariable=opening_count, style="PanelMuted.TLabel").pack(side="left"); ttk.Label(count_row, text="Sort by", style="PanelMuted.TLabel").pack(side="right")
+opening_order = filter_box(["List order", "White first", "Black first", "Type", "First move", "Name", "Needs practice", "My games"], 2, 1)
+pick_row = ttk.Frame(choose_card, style="Panel.TFrame"); pick_row.pack(side="bottom", fill="x", pady=(10, 0))
+button(pick_row, "Practise next", practise_next, "accent").pack(side="left")
+button(pick_row, "Random opening", random_opening).pack(side="left", padx=8)
+opening_holder, opening_table = scrolled(choose_card, lambda h: ttk.Treeview(h, columns=("Opening", "Side", "Level", "Mine"), show="headings", selectmode="browse", height=5))
+opening_holder.pack(fill="both", expand=True)
+for _name, _title, _width, _orders in (("Opening", "Opening", 110, ("Name", "List order")), ("Side", "Side", 48, ("White first", "Black first")), ("Level", "Level", 66, ("Needs practice",)), ("Mine", "My games", 72, ("My games",))):
+    opening_table.heading(_name, text=_title, anchor="w", command=lambda orders=_orders: sort_openings(*orders))
+    opening_table.column(_name, width=_width, minwidth=_width, stretch=_name == "Opening", anchor="w")
+opening_table.bind("<<TreeviewSelect>>", opening_clicked)
+# in a narrow list the names matter more; the same results are shown beside the board
+opening_table.bind("<Configure>", lambda e: opening_table.configure(displaycolumns=("Opening", "Side", "Level") if e.width < 360 else "#all"))
+opening_empty = ttk.Label(opening_holder, style="PanelMuted.TLabel", justify="center", wraplength=260)
+
+play_card = ttk.Frame(practice_tab, style="Card.TFrame", padding=16); play_card.grid(row=0, column=1, sticky="nsew", pady=(0, 8))
+opening_title, opening_facts, opening_mine, opening_star, practice_message = (tk.StringVar() for _ in range(5))
+title_row = ttk.Frame(play_card, style="Panel.TFrame"); title_row.pack(fill="x")
+button(title_row, command=toggle_opening_favourite, textvariable=opening_star, width=2, padding=(8, 5)).pack(side="right", anchor="n", padx=(8, 0))
+_labels = [ttk.Label(title_row, textvariable=opening_title, style="Head.TLabel"), ttk.Label(play_card, textvariable=opening_facts, style="PanelMuted.TLabel"), ttk.Label(play_card, textvariable=opening_mine, style="PanelMuted.TLabel")]
+_labels[0].pack(side="left", anchor="w"); _labels[1].pack(anchor="w", pady=(4, 0)); _labels[2].pack(anchor="w", pady=(2, 0))
+mode_row = ttk.Frame(play_card, style="Panel.TFrame"); mode_row.pack(fill="x", pady=(10, 10))
+learn_button = button(mode_row, "Learn", lambda: set_mode("learn"), "accent"); learn_button.pack(side="left")
+practise_button = button(mode_row, "Practise", lambda: set_mode("practise")); practise_button.pack(side="left", padx=8)
+button(mode_row, "Flip board", flip_board).pack(side="right")
+step_row = ttk.Frame(play_card, style="Panel.TFrame"); step_row.pack(side="bottom", fill="x", pady=(8, 0))
+back_button, next_button = button(step_row, "Back", lambda: learn_step(-1)), button(step_row, "Next", lambda: learn_step(1), "accent")
+hint_button, answer_button = button(step_row, "Hint", give_hint), button(step_row, "Show answer", show_answer)
+again_button, more_button = button(step_row, "Start again", restart_line), button(step_row, "Practise next", practise_next, "accent")
+message_row = ttk.Frame(play_card, style="Panel.TFrame", height=40); message_row.pack(side="bottom", fill="x"); message_row.pack_propagate(False)
+_labels.append(ttk.Label(message_row, textvariable=practice_message, style="Panel.TLabel")); _labels[-1].pack(anchor="w", fill="x")
+opening_moves = themed(tk.Text(play_card, wrap="word", height=2, width=10, font=FONT, bd=0, padx=0, pady=2, highlightthickness=0, state="disabled", cursor="arrow"), bg="panel", fg="fg", selectbackground="selected", selectforeground="fg")
+opening_moves.pack(side="bottom", fill="x", pady=(8, 4))
+practice_view = themed(tk.Canvas(play_card, highlightthickness=0, width=200, height=200), bg="panel"); practice_view.pack(fill="both", expand=True)
+play_card.bind("<Configure>", lambda e: [label.configure(wraplength=e.width - (90 if i == 0 else 36)) for i, label in enumerate(_labels)])
+practice_view.bind("<Configure>", draw_practice); practice_view.bind("<Button-1>", board_clicked)
+for key in ("Left", "Right"): root.bind(f"<{key}>", practice_key, add="+")
+REDRAW.append(draw_practice)
+opening_title.set("Choose an opening"); opening_star.set("\u2606")
+opening_facts.set("Pick one from the list, or press Practise next."); say(openings_problem)
+show_practice_buttons(); fill_openings()
 
 # Appearance settings
 settings_tab = make_tab("Settings")
