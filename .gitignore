@@ -1,0 +1,9 @@
+# made while running
+__pycache__/
+stockfish_analysis.log
+# old copies, kept on this computer only
+chess_notation_app_before_*.pyw
+# built for sharing
+release/
+# too large for Git hosting; download from stockfishchess.org
+stockfish-windows-x86-64-universal-1/
