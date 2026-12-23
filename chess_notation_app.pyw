@@ -1,4 +1,4 @@
-import json, os, re, threading, queue, datetime, urllib.request, urllib.error, urllib.parse, subprocess, math, time, sys, logging, zlib, struct, ctypes
+import json, os, re, glob, threading, queue, datetime, urllib.request, urllib.error, urllib.parse, subprocess, math, time, sys, logging, zlib, struct, ctypes
 import tkinter as tk
 from tkinter import ttk, filedialog
 
@@ -1518,7 +1518,12 @@ def update_dashboard():
     show_month(); show_positions(); count_my_openings()
 
 # ---------- Stockfish analysis ----------
-ANALYSIS_ENGINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stockfish-windows-x86-64-universal-1", "stockfish", "stockfish-windows-x86-64-universal.exe")
+def find_engine():
+    """Any Stockfish for Windows, beside the app or in a folder whose name starts with stockfish."""
+    here = glob.escape(os.path.dirname(os.path.abspath(__file__)))
+    return next((path for place in (("stockfish*.exe",), ("stockfish*", "**", "stockfish*.exe"))
+                 for path in sorted(glob.glob(os.path.join(here, *place), recursive=True)) if os.path.isfile(path)), "")
+ANALYSIS_ENGINE = find_engine()
 ANALYSIS_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stockfish_analysis.log")
 analysis_logger = logging.getLogger("chess.analysis")
 analysis_logger.setLevel(logging.INFO)
@@ -1613,7 +1618,7 @@ def analysis_game():
         initial_position=("position fen "+fen) if fen else "position startpos"
         moves=[]; ep_target=None; frames=[(dict(board),"Start",None)]; proc=None
         try:
-            if not os.path.isfile(ANALYSIS_ENGINE): raise FileNotFoundError("Stockfish executable was not found alongside the app.")
+            if not os.path.isfile(ANALYSIS_ENGINE): raise FileNotFoundError("No Stockfish found. Unzip it from stockfishchess.org beside the app, then restart.")
             for san in sans:
                 u=san_to_uci(san,board,white,ep_target); x,y=ord(u[0])-97,int(u[1])-1; tx,ty=ord(u[2])-97,int(u[3])-1; p=board.pop((x,y)); captured=board.pop((tx,ty),None)
                 if p.upper()=="P" and x!=tx and captured is None: board.pop((tx,ty-(1 if white else -1)),None)

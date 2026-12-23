@@ -1,9 +1,13 @@
 # made while running
 __pycache__/
 stockfish_analysis.log
-# old copies, kept on this computer only
-chess_notation_app_before_*.pyw
-# built for sharing
+
+# over GitHub's 100 MB file limit, so people download it separately
+stockfish*/
+stockfish*.exe
+
+# the download for the Releases page
 release/
-# too large for Git hosting; download from stockfishchess.org
-stockfish-windows-x86-64-universal-1/
+
+# old copies
+chess_notation_app_before_*.pyw
